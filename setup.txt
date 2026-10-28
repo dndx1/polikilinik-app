@@ -25,4 +25,4 @@ brew services start mysql
 
 # Kalau mau phpMyAdmin
 cd "$(brew --prefix phpmyadmin)/share/phpmyadmin"
-php -S 127.0.0.1:8080p
+php -S 127.0.0.1:8080
