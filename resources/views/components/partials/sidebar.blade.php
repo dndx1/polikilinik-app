@@ -98,6 +98,11 @@
     <i class="fas fa-house-medical w-4 text-center"></i>
     Pendaftaran Periksa
 </a>
+            <a href="{{ route('pasien.riwayat.index') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('pasien.riwayat.*') ? $active : $inactive }}">
+                <i class="fas fa-clock-rotate-left w-4 text-center"></i>
+                Riwayat Poli
+            </a>
 
 
         </div>
@@ -142,6 +147,12 @@
 
     {{-- ================= LOGOUT ================= --}}
     <div class="p-4 border-t border-white/10">
+        <a href="{{ route(auth()->user()->role . '.profile') }}"
+            class="mb-3 w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all
+                   {{ request()->routeIs('*.profile') ? 'bg-white/20 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
+            <i class="fas fa-user-gear w-4"></i>
+            Profil
+        </a>
         <form method="POST" action="/logout">
             @csrf
             <button type="submit"

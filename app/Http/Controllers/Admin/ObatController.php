@@ -10,7 +10,7 @@ class ObatController extends Controller
 {
     public function index()
     {
-        $obats = Obat::all();
+        $obats = Obat::orderBy('nama_obat')->get();
         return view('admin.obat.index', compact('obats'));
     }
 
@@ -19,62 +19,57 @@ class ObatController extends Controller
         return view('admin.obat.create');
     }
 
+    private function validateObat(Request $request): array
+    {
+        return $request->validate([
+            'nama_obat' => 'required|string|max:255',
+            'kemasan' => 'nullable|string|max:35',
+            'harga' => 'required|integer|min:0',
+            'stok' => 'required|integer|min:0',
+        ]);
+    }
+
     public function store(Request $request)
     {
-        $request->validate([
-            'nama_obat' => 'required|string|max:255',
-            'kemasan' => 'required|string',
-            'harga' => 'required|numeric',
-        ]);
-
-        Obat::create([
-            'nama_obat' => $request->nama_obat,
-            'kemasan' => $request->kemasan,
-            'harga' => $request->harga
-        ]);
+        Obat::create($this->validateObat($request));
 
         return redirect()
             ->route('obat.index')
-            ->with('message', 'Data Obat Berhasil dibuat')
-            ->with('type', 'success');
+            ->with('success', 'Data obat berhasil ditambahkan.');
     }
 
     public function edit(string $id)
     {
         $obat = Obat::findOrFail($id);
-        return view('admin.obat.edit')->with([
-            'obat' => $obat
-        ]);
+        return view('admin.obat.edit', compact('obat'));
     }
-public function update(Request $request, string $id)
-    {
-        $request->validate([
-            'nama_obat' => 'required|string',
-            'kemasan' =>'required|string',
-            'harga' => 'required|integer',
-        ]);
 
+    public function update(Request $request, string $id)
+    {
         $obat = Obat::findOrFail($id);
-        $obat->update([
-            'nama_obat' => $request->nama_obat,
-            'kemasan' => $request->kemasan,
-            'harga' => $request->harga
-        ]);
+        $obat->update($this->validateObat($request));
 
         return redirect()
             ->route('obat.index')
-            ->with('message', 'Data Obat berhasil di edit')
-            ->with('type', 'success');
+            ->with('success', 'Data obat berhasil diperbarui.');
     }
 
     public function destroy(string $id)
     {
         $obat = Obat::findOrFail($id);
+
+        // Obat yang sudah pernah diresepkan tidak boleh dihapus,
+        // supaya riwayat resep pasien tidak ikut hilang (detail_periksa cascade).
+        if ($obat->detailPeriksas()->exists()) {
+            return redirect()
+                ->route('obat.index')
+                ->with('error', "Obat {$obat->nama_obat} sudah pernah diresepkan, tidak bisa dihapus.");
+        }
+
         $obat->delete();
 
         return redirect()
             ->route('obat.index')
-            ->with('message', 'Data Obat berhasil di Hapus')
-            ->with('type', 'success');
+            ->with('success', 'Data obat berhasil dihapus.');
     }
 }

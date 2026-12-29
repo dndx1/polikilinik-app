@@ -2,8 +2,10 @@
 
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ObatController;
+use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\AdminPoliController;
 use App\Http\Controllers\Admin\DokterController;
 use App\Http\Controllers\Admin\PasienController;
@@ -11,6 +13,7 @@ use App\Http\Controllers\Dokter\JadwalPeriksaController;
 use App\Http\Controllers\Dokter\PeriksaPasienController;
 use App\Http\Controllers\Dokter\RiwayatPasienController;
 use App\Http\Controllers\Pasien\PoliController;
+use App\Http\Controllers\Pasien\RiwayatPoliController;
 
 
 // Route::get('/', function () {
@@ -38,6 +41,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
+
+    Route::get('/dokter/export/excel', [ExportController::class, 'dokterExcel'])->name('dokter.export.excel');
+    Route::get('/dokter/export/pdf', [ExportController::class, 'dokterPdf'])->name('dokter.export.pdf');
+    Route::get('/pasien/export/excel', [ExportController::class, 'pasienExcel'])->name('pasien.export.excel');
+    Route::get('/pasien/export/pdf', [ExportController::class, 'pasienPdf'])->name('pasien.export.pdf');
+    Route::get('/obat/export/excel', [ExportController::class, 'obatExcel'])->name('obat.export.excel');
+    Route::get('/obat/export/pdf', [ExportController::class, 'obatPdf'])->name('obat.export.pdf');
 
     Route::resource('polis', AdminPoliController::class);
     Route::resource('dokter', DokterController::class);
@@ -69,4 +79,15 @@ Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->group(function () 
 
     Route::post('/daftar', [PoliController::class, 'submit'])
         ->name('pasien.daftar.submit');
+
+    Route::get('/riwayat', [RiwayatPoliController::class, 'index'])->name('pasien.riwayat.index');
+    Route::get('/riwayat/{id}', [RiwayatPoliController::class, 'show'])->name('pasien.riwayat.show');
 });
+
+// Profil & ganti password: bisa diakses semua role
+foreach (['admin', 'dokter', 'pasien'] as $role) {
+    Route::middleware(['auth', "role:$role"])->prefix($role)->name("$role.")->group(function () {
+        Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
+        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    });
+}
